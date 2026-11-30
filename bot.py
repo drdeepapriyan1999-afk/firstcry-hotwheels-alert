@@ -99,9 +99,11 @@ def check_product(name, url):
             except (json.JSONDecodeError, TypeError):
                 continue
 
-         if "notify me" in soup.get_text(" ", strip=True).lower():
+        page_text = soup.get_text(" ", strip=True).lower()
+
+        if "notify me" in page_text:
             status = "OUT OF STOCK"
-        elif "add to cart" in soup.get_text(" ", strip=True).lower():
+        elif "add to cart" in page_text:
             status = "IN STOCK"
 
         print(datetime.now(), name, status or "UNKNOWN")
@@ -116,7 +118,6 @@ def check_product(name, url):
 
     except requests.RequestException as e:
         print("Website checking error:", e)
-
 
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
