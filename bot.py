@@ -22,11 +22,13 @@ def send_alert(message):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
     try:
-        requests.post(
-            url,
-            data={"chat_id": CHAT_ID, "text": message},
-            timeout=20
-        ).raise_for_status()
+        response = requests.post(
+    url,
+    data={"chat_id": CHAT_ID, "text": message},
+    timeout=20
+)
+response.raise_for_status()
+print("Telegram alert sent successfully!")
     except requests.RequestException as e:
         print("Telegram error:", e)
 
