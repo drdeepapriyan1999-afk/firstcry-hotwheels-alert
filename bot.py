@@ -113,6 +113,7 @@ def check_product(name, url):
 
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
+    send_alert("🚗 TEST: Your Hot Wheels Telegram bot is connected!")
 
     for name, url in PRODUCTS.items():
         check_product(name, url)
