@@ -23,15 +23,15 @@ def send_alert(message):
 
     try:
         response = requests.post(
-    url,
-    data={"chat_id": CHAT_ID, "text": message},
-    timeout=20
-)
-response.raise_for_status()
-print("Telegram alert sent successfully!")
+            url,
+            data={"chat_id": CHAT_ID, "text": message},
+            timeout=20
+        )
+        response.raise_for_status()
+        print("Telegram alert sent successfully!")
+
     except requests.RequestException as e:
         print("Telegram error:", e)
-
 
 def find_availability(data):
     if isinstance(data, dict):
