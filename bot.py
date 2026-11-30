@@ -99,12 +99,12 @@ def check_product(name, url):
             except (json.JSONDecodeError, TypeError):
                 continue
 
-        if "notify me" in soup.get_text(" ", strip=True).lower():
+         if "notify me" in soup.get_text(" ", strip=True).lower():
             status = "OUT OF STOCK"
         elif "add to cart" in soup.get_text(" ", strip=True).lower():
             status = "IN STOCK"
 
-print(datetime.now(), name, status or "UNKNOWN")
+        print(datetime.now(), name, status or "UNKNOWN")
 
         if status == "IN STOCK":
             send_alert(
