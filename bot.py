@@ -1,51 +1,118 @@
 
+import os
+import json
 import requests
 from bs4 import BeautifulSoup
+from datetime import datetime
 
-URL = "https://www.firstcry.com/hotwheels/0/0/113"
+PRODUCTS = {
+    "Hot Wheels Mazda RX-3 Turquoise": 
+    "https://www.firstcry.com/hot-wheels/hot-wheels-mazda-rx-3-hw-compact-kings-series-die-cast-model-turquoise/25045658/product-detail"
+}
 
-def check_hotwheels():
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
+
+def send_alert(message):
+    if not BOT_TOKEN or not CHAT_ID:
+        print("Telegram credentials missing!")
+        return
+
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+
+    try:
+        requests.post(
+            url,
+            data={"chat_id": CHAT_ID, "text": message},
+            timeout=20
+        ).raise_for_status()
+    except requests.RequestException as e:
+        print("Telegram error:", e)
+
+
+def find_availability(data):
+    if isinstance(data, dict):
+        offers = data.get("offers", [])
+
+        if isinstance(offers, dict):
+            offers = [offers]
+
+        if isinstance(offers, list):
+            for offer in offers:
+                if isinstance(offer, dict):
+                    status = str(
+                        offer.get("availability", "")
+                    ).lower()
+
+                    if "instock" in status:
+                        return "IN STOCK"
+
+                    if "outofstock" in status:
+                        return "OUT OF STOCK"
+
+        for value in data.values():
+            result = find_availability(value)
+            if result:
+                return result
+
+    elif isinstance(data, list):
+        for item in data:
+            result = find_availability(item)
+            if result:
+                return result
+
+    return None
+
+
+def check_product(name, url):
     headers = {
-        "User-Agent": "Mozilla/5.0"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                      "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
     }
 
-    print("Checking FirstCry Hot Wheels stock...")
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
 
-    response = requests.get(
-        URL,
-        headers=headers,
-        timeout=30
-    )
+        soup = BeautifulSoup(response.text, "html.parser")
 
-    response.raise_for_status()
+        status = None
 
-    soup = BeautifulSoup(response.text, "html.parser")
+        for script in soup.find_all(
+            "script",
+            type="application/ld+json"
+        ):
+            try:
+                data = json.loads(script.string or script.get_text())
+                status = find_availability(data)
 
-    print("Website:", response.status_code)
-    print("Page title:", soup.title.get_text(strip=True)
-          if soup.title else "Not found")
+                if status:
+                    break
 
-    found = set()
+            except (json.JSONDecodeError, TypeError):
+                continue
 
-    for link in soup.find_all("a", href=True):
-        name = link.get_text(" ", strip=True)
+        print(datetime.now(), name, status or "UNKNOWN")
 
-        if "hot wheels" in name.lower():
-            product_url = link["href"]
+        if status == "IN STOCK":
+            send_alert(
+                f"🚗 HOT WHEELS STOCK ALERT!\n\n"
+                f"{name}\n\n"
+                f"Available on FirstCry!\n\n"
+                f"{url}"
+            )
 
-            if product_url.startswith("/"):
-                product_url = (
-                    "https://www.firstcry.com" + product_url
-                )
+    except requests.RequestException as e:
+        print("Website checking error:", e)
 
-            if product_url.startswith("http"):
-                found.add((name, product_url))
-
-    print("Hot Wheels products detected:", len(found))
-
-    for name, product_url in sorted(found):
-        print("\nProduct:", name)
-        print("Link:", product_url)
 
 if __name__ == "__main__":
-    check_hotwheels()
+    print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
+
+    for name, url in PRODUCTS.items():
+        check_product(name, url)
