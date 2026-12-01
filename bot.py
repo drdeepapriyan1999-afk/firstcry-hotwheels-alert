@@ -212,7 +212,7 @@ def check_product(name, url, state):
 
         soup = BeautifulSoup(response.text, "html.parser")
         
-        if "23033009" in url:
+        if "25077052" in url:
             for i, script in enumerate(
                 soup.find_all("script", type="application/ld+json")
             ):
