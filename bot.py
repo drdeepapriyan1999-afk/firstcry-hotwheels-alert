@@ -68,6 +68,9 @@ def save_state(state):
 
 def find_availability(data):
     if isinstance(data, dict):
+       if "offers" in data:
+           print("DEBUG OFFERS:", str(data["offers"])[:1000])
+           
         offers = data.get("offers", [])
 
         if isinstance(offers, dict):
