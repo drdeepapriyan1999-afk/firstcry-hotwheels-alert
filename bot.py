@@ -165,13 +165,13 @@ def discover_products():
 
             if not valid_name(name):
                 # Use the product URL as a fallback
-            parts = parsed.path.strip("/").split("/")
-            slug = ""
+                parts = parsed.path.strip("/").split("/")
+                slug = ""
 
-            if len(parts) >= 4 and parts[-1] == "product-detail":
+                if len(parts) >= 4 and parts[-1] == "product-detail":
                 slug = parts[-3]
 
-            name = re.sub(r"[-_]+", " ", slug).strip()  
+                name = re.sub(r"[-_]+", " ", slug).strip()  
 
                 if not slug:
                     try:
