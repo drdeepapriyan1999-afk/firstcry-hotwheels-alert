@@ -1,23 +1,37 @@
 
+
 import os
 import json
+import re
+import time
 import requests
 from bs4 import BeautifulSoup
 from datetime import datetime
+from urllib.parse import urljoin, urlparse
 
-PRODUCTS = {
-    "Hot Wheels Mazda RX-3 Turquoise": 
-    "https://www.firstcry.com/hot-wheels/hot-wheels-mazda-rx-3-hw-compact-kings-series-die-cast-model-turquoise/25045658/product-detail"
-}
+# SETTINGS
+CATALOG_URL = "https://www.firstcry.com/hot-wheels/0/0/113"
+DELIVERY_PINCODE = "603313"
+STATE_FILE = "seen_products.json"
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    )
+}
+
+session = requests.Session()
+session.headers.update(HEADERS)
 
 
 def send_alert(message):
     if not BOT_TOKEN or not CHAT_ID:
         print("Telegram credentials missing!")
-        return
+        return False
 
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
@@ -29,9 +43,28 @@ def send_alert(message):
         )
         response.raise_for_status()
         print("Telegram alert sent successfully!")
+        return True
 
     except requests.RequestException as e:
         print("Telegram error:", e)
+        return False
+
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r") as file:
+                return json.load(file)
+        except (json.JSONDecodeError, OSError):
+            print("Could not read saved product history.")
+
+    return {}
+
+
+def save_state(state):
+    with open(STATE_FILE, "w") as file:
+        json.dump(state, file, indent=2)
+
 
 def find_availability(data):
     if isinstance(data, dict):
@@ -67,18 +100,64 @@ def find_availability(data):
     return None
 
 
-def check_product(name, url):
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                      "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
-    }
+def get_price(soup):
+    text = soup.get_text(" ", strip=True)
+
+    match = re.search(r"₹\s*[\d,]+(?:\.\d{1,2})?", text)
+
+    if match:
+        return match.group(0)
+
+    return "Price not detected"
+
+
+def discover_products():
+    print("Searching FirstCry Hot Wheels catalogue...")
 
     try:
-        response = requests.get(
-            url,
-            headers=headers,
-            timeout=30
-        )
+        response = session.get(CATALOG_URL, timeout=30)
+        response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        products = {}
+
+        for link in soup.find_all("a", href=True):
+            href = link["href"]
+
+            if "product-detail" not in href:
+                continue
+
+            product_url = urljoin(CATALOG_URL, href)
+            parsed = urlparse(product_url)
+
+            if parsed.netloc not in (
+                "www.firstcry.com", "firstcry.com"
+            ):
+                continue
+
+            name = link.get("title") or link.get_text(
+                " ", strip=True
+            )
+
+            if not name:
+                name = link.parent.get_text(" ", strip=True)
+
+            if not name or len(name) < 4:
+                continue
+
+            products[product_url] = name
+
+        print("Products discovered:", len(products))
+        return products
+
+    except requests.RequestException as e:
+        print("Catalogue error:", e)
+        return {}
+
+
+def check_product(name, url, state):
+    try:
+        response = session.get(url, timeout=30)
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, "html.parser")
@@ -86,11 +165,12 @@ def check_product(name, url):
         status = None
 
         for script in soup.find_all(
-            "script",
-            type="application/ld+json"
+            "script", type="application/ld+json"
         ):
             try:
-                data = json.loads(script.string or script.get_text())
+                data = json.loads(
+                    script.string or script.get_text()
+                )
                 status = find_availability(data)
 
                 if status:
@@ -106,22 +186,71 @@ def check_product(name, url):
         elif "add to cart" in page_text:
             status = "IN STOCK"
 
-        print(datetime.now(), name, status or "UNKNOWN")
+        price = get_price(soup)
 
-        if status == "IN STOCK":
-            send_alert(
-                f"🚗 HOT WHEELS STOCK ALERT!\n\n"
-                f"{name}\n\n"
-                f"Available on FirstCry!\n\n"
-                f"{url}"
+        print(
+            datetime.now(),
+            name,
+            status or "UNKNOWN",
+            price
+        )
+
+        if status is None:
+            return
+
+        previous_status = state.get(url, {}).get("status")
+
+        if status == "IN STOCK" and previous_status != "IN STOCK":
+
+            alert = (
+                "🔥 HOT WHEELS STOCK ALERT!\n\n"
+                f"🚗 {name}\n"
+                f"💰 Price: {price}\n"
+                f"📍 Requested pincode: {DELIVERY_PINCODE}\n"
+                "⚠️ Please confirm delivery availability "
+                "on FirstCry.\n\n"
+                f"🔗 BUY HERE:\n{url}"
             )
 
+            if send_alert(alert):
+                state[url] = {
+                    "name": name,
+                    "status": status
+                }
+                save_state(state)
+
+        else:
+            state[url] = {
+                "name": name,
+                "status": status
+            }
+            save_state(state)
+
     except requests.RequestException as e:
-        print("Website checking error:", e)
+        print("Product checking error:", name, e)
+
+
+def check_catalog():
+    state = load_state()
+    products = discover_products()
+
+    if not products:
+        print("No products discovered. Check catalogue response.")
+        return
+
+    for url, name in products.items():
+        check_product(name, url, state)
+        time.sleep(1)
+
+    print("🔥 Catalogue scan completed!")
+
 
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
-    send_alert("🚗 TEST: Your Hot Wheels Telegram bot is connected!")
 
-    for name, url in PRODUCTS.items():
-        check_product(name, url)
+    send_alert(
+        "🚗 Hot Wheels FirstCry scanner started!\n"
+        f"Delivery pincode: {DELIVERY_PINCODE}"
+    )
+
+    check_catalog()
