@@ -124,6 +124,10 @@ def discover_products():
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, "html.parser")
+        
+
+        print("DEBUG JSON-LD COUNT:", len(soup.find_all("script", type="application/ld+json")))
+        print("DEBUG PAGE TITLE:", soup.title.get_text(strip=True) if soup.title else "NO TITLE")
         products = {}
 
         for link in soup.find_all("a", href=True):
