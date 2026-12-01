@@ -112,7 +112,7 @@ def get_price(soup):
 
 
 def discover_products():
-    print("Searching FirstCry Hot Wheels catalogue...")
+    print("Searching FirstCry catalogue...")
 
     try:
         response = session.get(CATALOG_URL, timeout=30)
@@ -124,28 +124,67 @@ def discover_products():
         for link in soup.find_all("a", href=True):
             href = link["href"]
 
-            if "product-detail" not in href:
+            if "product-detail" not in href.lower():
                 continue
 
             product_url = urljoin(CATALOG_URL, href)
             parsed = urlparse(product_url)
 
-            if parsed.netloc not in (
-                "www.firstcry.com", "firstcry.com"
-            ):
+            if parsed.netloc not in ("www.firstcry.com", "firstcry.com"):
                 continue
 
-            name = link.get("title") or link.get_text(
-                " ", strip=True
-            )
+            # Try to get the real product name
+            name = link.get("title", "").strip()
 
             if not name:
-                name = link.parent.get_text(" ", strip=True)
+                name = link.get("aria-label", "").strip()
 
-            if not name or len(name) < 4:
-                continue
+            if not name:
+                image_tag = link.find("img")
+                if image_tag:
+                    name = image_tag.get("alt", "").strip()
 
-            products[product_url] = name
+            # Reject dimensions, rewards and numeric-only names
+            def valid_name(text):
+                text = text.strip()
+                lower = text.lower()
+
+                if len(text) < 5:
+                    return False
+
+                if "club cash" in lower:
+                    return False
+
+                if re.search(r"\b\d+(\.\d+)?\s*(cm|mm)\b", lower):
+                    return False
+
+                if re.fullmatch(r"[\d\s.,₹]+", text):
+                    return False
+
+                return True
+
+            if not valid_name(name):
+                # Use the product URL as a fallback
+                parts = parsed.path.strip("/").split("/")
+                slug = ""
+
+                for part in parts:
+                    if "hot-wheels" in part.lower() or "hotwheels" in part.lower():
+                        slug = part
+                        break
+
+                if not slug:
+                    try:
+                        index = parts.index("product-detail")
+                        if index > 0:
+                            slug = parts[index - 1]
+                    except ValueError:
+                        pass
+
+                name = re.sub(r"[-_]+", " ", slug).strip()
+
+            if valid_name(name):
+                products[product_url] = name
 
         print("Products discovered:", len(products))
         return products
