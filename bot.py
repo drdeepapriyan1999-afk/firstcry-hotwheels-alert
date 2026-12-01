@@ -188,7 +188,7 @@ def discover_products():
 
         print("Products discovered:", len(products))
         for url, name in list(products.items())[:5]:
-    print("DEBUG PRODUCT:", name, url)
+            print("DEBUG PRODUCT:", name, url)
         return products
 
     except requests.RequestException as e:
