@@ -211,6 +211,17 @@ def check_product(name, url, state):
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, "html.parser")
+        
+        if "23033009" in url:
+            for i, script in enumerate(
+                soup.find_all("script", type="application/ld+json")
+            ):
+                script_text = script.string or script.get_text()
+                print(
+                    f"DEBUG SCRIPT {i + 1}:",
+                    script_text[:2500]
+                )
+
 
         status = None
         price = "Check price on FirstCry"
