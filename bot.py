@@ -209,13 +209,14 @@ def check_product(name, url, state):
     try:
         response = session.get(url, timeout=30)
         response.raise_for_status()
-            if "25077052" in url:
-                print("DEBUG REQUESTED URL:", url)
-                print("DEBUG FINAL URL:", response.url)
-                print("DEBUG STATUS CODE:", response.status_code)
-                print("DEBUG RESPONSE SIZE:", len(response.text))
 
-            soup = BeautifulSoup(response.text, "html.parser")
+        if "25077052" in url:
+            print("DEBUG REQUESTED URL:", url)
+            print("DEBUG FINAL URL:", response.url)
+            print("DEBUG STATUS CODE:", response.status_code)
+            print("DEBUG RESPONSE SIZE:", len(response.text))
+
+        soup = BeautifulSoup(response.text, "html.parser")
         
         if "25077052" in url:
            for i, script in enumerate(
