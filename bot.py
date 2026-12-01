@@ -163,71 +163,75 @@ def check_product(name, url, state):
         soup = BeautifulSoup(response.text, "html.parser")
 
         status = None
+        price = "Check price on FirstCry"
 
-        for script in soup.find_all(
-            "script", type="application/ld+json"
-        ):
+        # Check structured product information
+        for script in soup.find_all("script", type="application/ld+json"):
             try:
-                data = json.loads(
-                    script.string or script.get_text()
-                )
-                status = find_availability(data)
+                data = json.loads(script.string or script.get_text())
 
-                if status:
-                    break
+                found_status = find_availability(data)
+                if found_status:
+                    status = found_status
+
+                def find_product_price(obj):
+                    if isinstance(obj, dict):
+                        offers = obj.get("offers", [])
+                        if isinstance(offers, dict):
+                            offers = [offers]
+
+                        for offer in offers:
+                            if isinstance(offer, dict):
+                                amount = offer.get("price")
+                                if amount:
+                                    return f"₹{amount}"
+
+                        for value in obj.values():
+                            result = find_product_price(value)
+                            if result:
+                                return result
+
+                    elif isinstance(obj, list):
+                        for item in obj:
+                            result = find_product_price(item)
+                            if result:
+                                return result
+
+                    return None
+
+                found_price = find_product_price(data)
+                if found_price:
+                    price = found_price
 
             except (json.JSONDecodeError, TypeError):
                 continue
 
-        page_text = soup.get_text(" ", strip=True).lower()
-
-        if "notify me" in page_text:
-            status = "OUT OF STOCK"
-        elif "add to cart" in page_text:
-            status = "IN STOCK"
-
-        price = get_price(soup)
-
-        print(
-            datetime.now(),
-            name,
-            status or "UNKNOWN",
-            price
-        )
-
-        if status is None:
-            return
+        print(datetime.now(), name, status or "UNKNOWN", price)
 
         previous_status = state.get(url, {}).get("status")
 
         if status == "IN STOCK" and previous_status != "IN STOCK":
-
             alert = (
                 "🔥 HOT WHEELS STOCK ALERT!\n\n"
                 f"🚗 {name}\n"
                 f"💰 Price: {price}\n"
-                f"📍 Requested pincode: {DELIVERY_PINCODE}\n"
-                "⚠️ Please confirm delivery availability "
-                "on FirstCry.\n\n"
+                f"📍 Pincode to check: {DELIVERY_PINCODE}\n\n"
                 f"🔗 BUY HERE:\n{url}"
             )
 
             if send_alert(alert):
-                state[url] = {
-                    "name": name,
-                    "status": status
-                }
+                state[url] = {"name": name, "status": status}
                 save_state(state)
 
-        else:
-            state[url] = {
-                "name": name,
-                "status": status
-            }
+        elif status:
+            state[url] = {"name": name, "status": status}
             save_state(state)
 
     except requests.RequestException as e:
         print("Product checking error:", name, e)
+       
+               
+     
 
 
 def check_catalog():
