@@ -220,6 +220,9 @@ def check_product(name, url, state):
         
         
         if "25077052" in url:
+            for script in soup.find_all("script", src=True):
+                print("DEBUG JS FILE:", script.get("src"))
+
             marker = "25077052"
             start = 0
 
