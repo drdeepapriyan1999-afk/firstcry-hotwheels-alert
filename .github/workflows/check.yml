@@ -1,10 +1,14 @@
 
+
 name: Hot Wheels Stock Checker
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
 
 jobs:
   check-stock:
@@ -19,6 +23,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Restore product history
+        uses: actions/cache/restore@v4
+        with:
+          path: seen_products.json
+          key: hotwheels-state-${{ github.run_id }}
+          restore-keys: |
+            hotwheels-state-
+
       - name: Install requirements
         run: pip install -r requirements.txt
 
@@ -27,3 +39,13 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python bot.py
+
+      - name: Save product history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: seen_products.json
+          key: hotwheels-state-${{ github.run_id }}
+
+
+     
