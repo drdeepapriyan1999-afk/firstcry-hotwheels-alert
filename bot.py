@@ -169,9 +169,9 @@ def discover_products():
             slug = ""
 
             if len(parts) >= 4 and parts[-1] == "product-detail":
-            slug = parts[-3]
+                slug = parts[-3]
 
-            name = re.sub(r"[-_]+", " ", slug).strip()    
+            name = re.sub(r"[-_]+", " ", slug).strip()  
 
                 if not slug:
                     try:
