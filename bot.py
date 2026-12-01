@@ -248,9 +248,5 @@ def check_catalog():
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
 
-    send_alert(
-        "🚗 Hot Wheels FirstCry scanner started!\n"
-        f"Delivery pincode: {DELIVERY_PINCODE}"
-    )
-
+   
     check_catalog()
