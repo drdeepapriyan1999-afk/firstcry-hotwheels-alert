@@ -168,10 +168,10 @@ def discover_products():
                 parts = parsed.path.strip("/").split("/")
                 slug = ""
 
-                if len(parts) >= 4 and parts[-1] == "product-detail":
-                slug = parts[-3]
-
-                name = re.sub(r"[-_]+", " ", slug).strip()  
+            if not valid_name(name):
+                parts = parsed.path.strip("/").split("/")
+                slug = parts[-3] if len(parts) >= 4 and parts[-1] == "product-detail" else ""
+                name = re.sub(r"[-_]+", " ", slug).strip() 
 
                 if not slug:
                     try:
