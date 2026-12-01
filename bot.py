@@ -213,14 +213,21 @@ def check_product(name, url, state):
         soup = BeautifulSoup(response.text, "html.parser")
         
         if "25077052" in url:
-            for i, script in enumerate(
+           for i, script in enumerate(
                 soup.find_all("script", type="application/ld+json")
             ):
-                script_text = script.string or script.get_text()
+                script_text = script.get_text(" ", strip=True)
+
                 print(
-                    f"DEBUG SCRIPT {i + 1}:",
-                    script_text[:2500]
+                    f"DEBUG SCRIPT {i + 1} LENGTH:",
+                    len(script_text)
                 )
+
+                print(
+                    f"DEBUG SCRIPT {i + 1} CONTENT:",
+                    repr(script_text[:1500])
+                )
+
 
 
         status = None
