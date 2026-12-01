@@ -218,20 +218,24 @@ def check_product(name, url, state):
 
         soup = BeautifulSoup(response.text, "html.parser")
         
+        
         if "25077052" in url:
-            html = response.text.lower()
+            marker = "25077052"
+            start = 0
 
-            for term in ["price", "availability", "add to cart", "notify me", "sellingprice"]:
-                pos = html.find(term)
-                if pos >= 0:
-                    print(
-                        "DEBUG HTML:",
-                        term,
-                        repr(response.text[max(0, pos - 200):pos + 500])
-                    )
-                else:
-                    print("DEBUG HTML:", term, "NOT FOUND")
- 
+            for i in range(5):
+                pos = response.text.find(marker, start)
+
+                if pos == -1:
+                    break
+
+                print(
+                    "DEBUG PRODUCT ID CONTEXT:",
+                    repr(response.text[max(0, pos - 300):pos + 700])
+                )
+
+                start = pos + len(marker)
+
 
 
         status = None
