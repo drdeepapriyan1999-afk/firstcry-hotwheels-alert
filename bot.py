@@ -66,11 +66,12 @@ def save_state(state):
         json.dump(state, file, indent=2)
 
 
+
 def find_availability(data):
     if isinstance(data, dict):
-       if "offers" in data:
-           print("DEBUG OFFERS:", str(data["offers"])[:1000])
-           
+        if "offers" in data:
+            print("DEBUG OFFERS:", str(data["offers"])[:1000])
+
         offers = data.get("offers", [])
 
         if isinstance(offers, dict):
@@ -101,6 +102,7 @@ def find_availability(data):
                 return result
 
     return None
+
 
 
 def get_price(soup):
