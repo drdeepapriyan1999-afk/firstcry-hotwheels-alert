@@ -233,6 +233,7 @@ def check_product(name, url, state):
 
                     print("DEBUG PARSED PRODUCT DATA:")
                     for key in ["mrp", "Dis", "Rqty", "qty", "CS", "Af", "At"]:
+                        print("PColor:", data.get("PColor"))
                         print(key, "=", product.get(key))
 
                 except Exception as e:
@@ -281,8 +282,8 @@ def check_product(name, url, state):
                         "var instock",
                         "const instock",
                         "qty",
-                       "Rqty",
-                       "outofstock"
+                        "Rqty",
+                        "outofstock"
                     ]:
                         pos = js_text.lower().find(keyword)
 
