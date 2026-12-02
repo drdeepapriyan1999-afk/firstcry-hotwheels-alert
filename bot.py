@@ -230,13 +230,14 @@ def check_product(name, url, state):
                 pos = response.text.find(marker, start)
 
                 if pos == -1:
-                    break
+                break
 
                 print(
-                    "DEBUG PRODUCT ID CONTEXT:",
-                    repr(response.text[max(0, pos - 300):pos + 700])
+                     "DEBUG PRODUCT ID CONTEXT:",
+                      repr(response.text[max(0, pos - 300):pos + 700])
                 )
 
+    start = pos + len(marker)
                 start = pos + len(marker)
 
 
