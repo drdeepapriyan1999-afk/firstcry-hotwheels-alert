@@ -217,6 +217,39 @@ def check_product(name, url, state):
             print("DEBUG RESPONSE SIZE:", len(response.text))
 
         soup = BeautifulSoup(response.text, "html.parser")
+                if "25077052" in url:
+                    for script in soup.find_all("script", src=True):
+                        src = script.get("src", "")
+
+                        if "pdprevamp" in src:
+                            js_url = urljoin(response.url, src)
+
+                            print("DEBUG PRODUCT JS URL:", js_url)
+
+                            js_response = session.get(js_url, timeout=30)
+                            js_response.raise_for_status()
+
+                            js_text = js_response.text
+
+                            print("DEBUG PRODUCT JS SIZE:", len(js_text))
+
+                            for keyword in [
+                                "stock",
+                                "availability",
+                                "addtocart",
+                                "add_to_cart",
+                                "outofstock",
+                                "out of stock",
+                                "buy now"
+                            ]:
+                                 pos = js_text.lower().find(keyword)
+
+                                 if pos != -1:
+                                    print(
+                                        "DEBUG JS CONTEXT:",
+                                         keyword,
+                                         repr(js_text[max(0, pos - 200):pos + 500])
+                                    )
         
         
         if "25077052" in url:
