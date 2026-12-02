@@ -298,6 +298,11 @@ def check_product(name, url, state):
             try:
                 data = json.loads(script.string or script.get_text())
 
+                
+                if "25077052" in url:
+                    print("DEBUG JSON-LD DATA:", json.dumps(data, indent=2)[:5000])
+
+                
                 found_status = find_availability(data)
                 if found_status:
                     status = found_status
