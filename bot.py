@@ -124,7 +124,18 @@ def discover_products():
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, "html.parser")
-        
+        if "24194169" in url:
+            page_text = soup.get_text(" ", strip=True)
+
+            for marker in ["₹", "MRP", "Add to Cart", "Out of Stock"]:
+                pos = page_text.lower().find(marker.lower())
+
+                if pos != -1:
+                   print(
+                       "DEBUG VISIBLE PRODUCT:",
+                        marker,
+                        page_text[max(0, pos - 150):pos + 300]
+                   )
 
         print("DEBUG JSON-LD COUNT:", len(soup.find_all("script", type="application/ld+json")))
         print("DEBUG PAGE TITLE:", soup.title.get_text(strip=True) if soup.title else "NO TITLE")
