@@ -248,8 +248,8 @@ def check_product(name, url, state):
                 except Exception as e:
                     print("DEBUG JSON PARSE ERROR:", e)
 
-            else:
-                print("DEBUG PRODUCT JSON NOT FOUND")
+                else:
+                    print("DEBUG PRODUCT JSON NOT FOUND")
         if "24194169" in url:
             for marker in [
                 "ProductDetailJSON",
