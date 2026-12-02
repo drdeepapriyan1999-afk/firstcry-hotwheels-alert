@@ -218,15 +218,14 @@ def check_product(name, url, state):
 
         
         soup = BeautifulSoup(response.text, "html.parser")
-        if "24194169" in url: 
-            match = None
+        if "24194169" in url:
             match = re.search(
                 r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
                 response.text,
                 re.S
             )
 
-        if match:
+            if match:
                 try:
                     data = json.loads(match.group(1))
                     product = data.get("24194169", {})
@@ -237,9 +236,8 @@ def check_product(name, url, state):
 
                 except Exception as e:
                     print("DEBUG JSON PARSE ERROR:", e)
-
-                else:
-                    print("DEBUG PRODUCT JSON NOT FOUND")
+            else:
+                print("DEBUG PRODUCT JSON NOT FOUND")
         if "24194169" in url:
             for marker in [
                 "ProductDetailJSON",
