@@ -310,32 +310,32 @@ def check_product(name, url, state):
                 start = pos + len(marker)
 
         status = None
-        price = "Check price on FirstCry"
-
         # Extract price from FirstCry product data
-        print("DEBUG: STARTING PRICE EXTRACTION")
-
-        product_match = re.search(
+        price_match = re.search(
             r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
             response.text,
             re.S
         )
 
-        print("DEBUG PRICE MATCH:", bool(product_match))
-
-        if product_match:
+        if price_match:
             try:
-                product_data = json.loads(product_match.group(1))
+                product_data = json.loads(price_match.group(1))
+
                 product_id = url.rstrip("/").split("/")[-2]
-                product_info = product_data.get(product_id, {})
+                product_info = product_data.get(product_id)
 
-                mrp = product_info.get("mrp")
-                discount = product_info.get("Dis", 0)
+                if product_info:
+                    mrp = product_info.get("mrp")
+                    discount = product_info.get("Dis", 0)
 
-                if mrp:
-                    selling_price = round(float(mrp) * (1 - float(discount) / 100))
-                    price = f"₹{selling_price}"
+                    if mrp is not None:
+                        selling_price = round(
+                            float(mrp) * (1 - float(discount or 0) / 100)
+                        )
+                        price = f"₹{selling_price}"
 
+                print("DEBUG PRODUCT ID:", product_id)
+                print("DEBUG PRODUCT INFO FOUND:", bool(product_info))
                 print("DEBUG EXTRACTED PRICE:", price)
 
             except (json.JSONDecodeError, TypeError, ValueError) as e:
