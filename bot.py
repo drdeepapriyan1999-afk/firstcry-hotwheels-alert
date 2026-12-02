@@ -313,11 +313,15 @@ def check_product(name, url, state):
         price = "Check price on FirstCry"
 
         # Extract price from FirstCry product data
+        print("DEBUG: STARTING PRICE EXTRACTION")
+
         product_match = re.search(
             r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
             response.text,
             re.S
         )
+
+        print("DEBUG PRICE MATCH:", bool(product_match))
 
         if product_match:
             try:
