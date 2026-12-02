@@ -312,6 +312,31 @@ def check_product(name, url, state):
         status = None
         price = "Check price on FirstCry"
 
+        # Extract price from FirstCry product data
+        product_match = re.search(
+            r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
+            response.text,
+            re.S
+        )
+
+        if product_match:
+            try:
+                product_data = json.loads(product_match.group(1))
+                product_id = url.rstrip("/").split("/")[-2]
+                product_info = product_data.get(product_id, {})
+
+                mrp = product_info.get("mrp")
+                discount = product_info.get("Dis", 0)
+
+                if mrp:
+                    selling_price = round(float(mrp) * (1 - float(discount) / 100))
+                    price = f"₹{selling_price}"
+
+                print("DEBUG EXTRACTED PRICE:", price)
+
+            except (json.JSONDecodeError, TypeError, ValueError) as e:
+                print("DEBUG PRICE ERROR:", e)
+
         # Check structured product information
         for script in soup.find_all("script", type="application/ld+json"):
             try:
