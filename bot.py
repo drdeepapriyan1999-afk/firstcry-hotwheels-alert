@@ -310,7 +310,8 @@ def check_product(name, url, state):
 
                 start = pos + len(marker)
 
-        status = None
+        status = None 
+        print(datetime.now(), name, status or "UNKNOWN", price)
         # Extract price from FirstCry product data
         price_match = re.search(
             r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
