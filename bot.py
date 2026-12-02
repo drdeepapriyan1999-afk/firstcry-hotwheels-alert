@@ -272,13 +272,14 @@ def check_product(name, url, state):
                     print("DEBUG PRODUCT JS SIZE:", len(js_text))
 
                     for keyword in [
-                        "stock",
-                        "availability",
-                        "addtocart",
-                        "add_to_cart",
-                        "outofstock",
-                        "out of stock",
-                        "buy now"
+                        "instock",
+                        "instock=",
+                        "let instock",
+                        "var instock",
+                        "const instock",
+                        "qty",
+                       "Rqty",
+                       "outofstock"
                     ]:
                         pos = js_text.lower().find(keyword)
 
