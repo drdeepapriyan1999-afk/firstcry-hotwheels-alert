@@ -217,7 +217,7 @@ def check_product(name, url, state):
             print("DEBUG RESPONSE SIZE:", len(response.text))
 
         soup = BeautifulSoup(response.text, "html.parser")
-                if "25077052" in url:
+        if "25077052" in url:
                     for script in soup.find_all("script", src=True):
                         src = script.get("src", "")
 
