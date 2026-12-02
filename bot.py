@@ -327,6 +327,9 @@ def check_product(name, url, state):
                 if product_info:
                     mrp = product_info.get("mrp")
                     discount = product_info.get("Dis", 0)
+                    
+                    print("DEBUG RAW MRP:", mrp)
+                    print("DEBUG RAW DISCOUNT:", discount)
 
                     if mrp is not None:
                         selling_price = round(
