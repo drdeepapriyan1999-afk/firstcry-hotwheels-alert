@@ -206,6 +206,7 @@ def discover_products():
 
 
 def check_product(name, url, state):
+    price = "Check price on FirstCry"
     try:
         response = session.get(url, timeout=30)
         response.raise_for_status()
