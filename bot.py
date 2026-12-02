@@ -218,7 +218,8 @@ def check_product(name, url, state):
 
         
         soup = BeautifulSoup(response.text, "html.parser")
-        if "24194169" in url:
+        if "24194169" in url: 
+            match = None
             match = re.search(
                 r'CurrentProductDetailJSON=(\{.*?\}),CurrentProductDetailJSONColor=',
                 response.text,
