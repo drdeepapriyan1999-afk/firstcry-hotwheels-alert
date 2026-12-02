@@ -210,7 +210,7 @@ def check_product(name, url, state):
         response = session.get(url, timeout=30)
         response.raise_for_status()
 
-        if "25077052" in url:
+        if "24194169" in url:
             print("DEBUG REQUESTED URL:", url)
             print("DEBUG FINAL URL:", response.url)
             print("DEBUG STATUS CODE:", response.status_code)
@@ -219,7 +219,7 @@ def check_product(name, url, state):
         
         soup = BeautifulSoup(response.text, "html.parser")
 
-        if "25077052" in url:
+        if "24194169" in url:
             for marker in [
                 "ProductDetailJSON",
                 "CurrentProductDetailJSON",
@@ -235,7 +235,7 @@ def check_product(name, url, state):
                         repr(response.text[max(0, pos - 300):pos + 1500])
                     )
 
-        if "25077052" in url:
+        if "24194169" in url:
             for script in soup.find_all("script", src=True):
                 src = script.get("src", "")
 
@@ -270,11 +270,11 @@ def check_product(name, url, state):
                             )
 
         
-        if "25077052" in url:
+        if "24194169" in url:
             for script in soup.find_all("script", src=True):
                 print("DEBUG JS FILE:", script.get("src"))
 
-            marker = "25077052"
+            marker = "24194169"
             start = 0
 
             for i in range(5):
@@ -299,7 +299,7 @@ def check_product(name, url, state):
                 data = json.loads(script.string or script.get_text())
 
                 
-                if "25077052" in url:
+                if "24194169" in url:
                     print("DEBUG JSON-LD DATA:", json.dumps(data, indent=2)[:5000])
 
                 
