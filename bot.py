@@ -220,6 +220,22 @@ def check_product(name, url, state):
         soup = BeautifulSoup(response.text, "html.parser")
 
         if "25077052" in url:
+            for marker in [
+                "ProductDetailJSON",
+                "CurrentProductDetailJSON",
+                "StockT",
+                "instock"
+            ]:
+                pos = response.text.find(marker)
+
+                if pos != -1:
+                    print(
+                        "DEBUG HTML PRODUCT DATA:",
+                        marker,
+                        repr(response.text[max(0, pos - 300):pos + 1500])
+                    )
+
+        if "25077052" in url:
             for script in soup.find_all("script", src=True):
                 src = script.get("src", "")
 
