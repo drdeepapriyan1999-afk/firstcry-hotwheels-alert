@@ -434,23 +434,74 @@ def check_product(name, url, state):
      
 
 
+
 def check_catalog():
     state = load_state()
+
+    # Six priority products: always check these first
+    priority_products = {
+        "https://www.firstcry.com/hot-wheels/hot-wheels-nissan-skyline-gt-rbnr34-die-cast-car-from-hw-j-importss-series-199-250-black/25045161/product-detail":
+            "Nissan Skyline GT-R (BNR34)",
+
+        "https://www.firstcry.com/hot-wheels/hot-wheels-ferrari-308-gts-die-cast-carferrari-series-33-250-red/25052440/product-detail":
+            "Ferrari 308 GTS",
+
+        "https://www.firstcry.com/hot-wheels/hot-wheels-bmw-m4-gt3-die-cast-car-hw-starting-grid-73-250-black/25053204/product-detail":
+            "BMW M4 GT3",
+
+        "https://www.firstcry.com/hot-wheels/hot-wheels-64-lincoln-continental-die-cast-model-best-in-class-series-38-250-purple/25045679/product-detail":
+            "64 Lincoln Continental",
+
+        "https://www.firstcry.com/Hot-Wheels/Hot-Wheels-Porsche-911-Gt3-Rs-Die-Cast-Model-Cyan/25045656/product-detail":
+            "Porsche 911 GT3 RS",
+
+        "https://www.firstcry.com/hot-wheels/hot-wheels-mclaren-f1hw-fan-driven-series-die-cast-mode-royal-blue/25045642/product-detail":
+            "McLaren F1"
+    }
+
+    print("⭐ Checking priority products first...")
+
+    priority_ids = set()
+
+    # Check all six priority products
+    for url, name in priority_products.items():
+
+        id_match = re.search(r"/(\d+)/product-detail", url)
+
+        if id_match:
+            priority_ids.add(id_match.group(1))
+
+        check_product(name, url, state)
+        time.sleep(1)
+
+    print("⭐ Priority product scan completed!")
+
+    # Discover and check the full FirstCry catalogue
     products = discover_products()
 
     if not products:
         print("No products discovered. Check catalogue response.")
         return
 
+    print("Checking remaining catalogue products...")
+
     for url, name in products.items():
+
+        # Skip priority products already checked above
+        id_match = re.search(r"/(\d+)/product-detail", url)
+
+        if id_match and id_match.group(1) in priority_ids:
+            continue
+
         check_product(name, url, state)
         time.sleep(1)
 
-    print("🔥 Catalogue scan completed!")
+    print("🔥 Full catalogue scan completed!")
 
 
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
 
+
    
-    check_catalog()
+    
