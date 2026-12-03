@@ -407,9 +407,10 @@ def check_product(name, url, state):
 
         print(datetime.now(), name, status or "UNKNOWN", price)
 
-        previous_status = state.get(url, {}).get("status")
+               previous_status = state.get(url, {}).get("status")
 
-        if status == "IN STOCK" and previous_status != "IN STOCK":
+        # Alert only when a product changes from OUT OF STOCK to IN STOCK
+        if status == "IN STOCK" and previous_status == "OUT OF STOCK":
             alert = (
                 "🔥 HOT WHEELS STOCK ALERT!\n\n"
                 f"🚗 {name}\n"
