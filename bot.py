@@ -329,7 +329,9 @@ def check_product(name, url, state):
             try:
                 product_data = json.loads(price_match.group(1))
 
-                product_id = url.rstrip("/").split("/")[-1]
+                id_match = re.search(r"/(\d+)/product-detail", url)
+                product_id = id_match.group(1) if id_match else None
+                product_info = product_data.get(product_id) if product_id else None
                 product_info = product_data.get(product_id)
 
                 if product_info:
