@@ -111,7 +111,8 @@ def get_price(soup):
     match = re.search(r"₹\s*[\d,]+(?:\.\d{1,2})?", text)
 
     if match:
-        return match.group(0)
+        return match.group(0)Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
+
 
     return "Price not detected"
 
@@ -231,11 +232,11 @@ def check_product(name, url, state):
                     data = json.loads(match.group(1))
                     product = data.get("24194169", {})
 
-                    print("DEBUG PARSED PRODUCT DATA:")
-                    for key in ["mrp", "Dis", "Rqty", "qty", "CS", "Af", "At"]:
-                        print("PColor:", data.get("PColor"))
-                        print(key, "=", product.get(key))
+                   print("DEBUG PARSED PRODUCT DATA:")
+                   print("PColor:", data.get("PColor"))
 
+                   for key in ["mrp", "Dis", "Rqty", "qty", "CS", "Af", "At"]:
+                       print(key, "=", product.get(key))
                 except Exception as e:
                     print("DEBUG JSON PARSE ERROR:", e)
             else:
@@ -327,7 +328,7 @@ def check_product(name, url, state):
             try:
                 product_data = json.loads(price_match.group(1))
 
-                product_id = url.rstrip("/").split("/")[-2]
+                product_id = url.rstrip("/").split("/")[-1]
                 product_info = product_data.get(product_id)
 
                 if product_info:
