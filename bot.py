@@ -499,8 +499,11 @@ def check_catalog():
     print("🔥 Full catalogue scan completed!")
 
 
+
 if __name__ == "__main__":
     print("🔥 HOT WHEELS FIRSTCRY BOT STARTED")
+    check_catalog()
+
 
 
    
