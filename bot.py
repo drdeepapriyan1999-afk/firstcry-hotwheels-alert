@@ -370,7 +370,7 @@ def check_product(name, url, state):
 
                 
                 found_status = find_availability(data)
-                 if found_status and status is None:
+                if found_status and status is None:
                     status = found_status
 
                 def find_product_price(obj):
