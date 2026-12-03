@@ -111,7 +111,7 @@ def get_price(soup):
     match = re.search(r"₹\s*[\d,]+(?:\.\d{1,2})?", text)
 
     if match:
-        return match.group(0)Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
+        return match.group(0)
 
 
     return "Price not detected"
