@@ -332,9 +332,14 @@ def check_product(name, url, state):
                 id_match = re.search(r"/(\d+)/product-detail", url)
                 product_id = id_match.group(1) if id_match else None
                 product_info = product_data.get(product_id) if product_id else None
-                product_info = product_data.get(product_id)
 
                 if product_info:
+                    # Extract stock status from FirstCry
+                    stock_count = product_info.get("CS")
+                    print("DEBUG STOCK COUNT:", stock_count)
+
+                    if stock_count is not None:
+                        status = "IN STOCK" if float(stock_count) > 0 else "OUT OF STOCK"
                     mrp = product_info.get("mrp")
                     discount = product_info.get("Dis", 0)
                     
@@ -365,7 +370,7 @@ def check_product(name, url, state):
 
                 
                 found_status = find_availability(data)
-                if found_status:
+                 if found_status and status is None:
                     status = found_status
 
                 def find_product_price(obj):
