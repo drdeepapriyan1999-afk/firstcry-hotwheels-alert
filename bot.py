@@ -407,7 +407,7 @@ def check_product(name, url, state):
 
         print(datetime.now(), name, status or "UNKNOWN", price)
 
-               previous_status = state.get(url, {}).get("status")
+        previous_status = state.get(url, {}).get("status")
 
         # Alert only when a product changes from OUT OF STOCK to IN STOCK
         if status == "IN STOCK" and previous_status == "OUT OF STOCK":
