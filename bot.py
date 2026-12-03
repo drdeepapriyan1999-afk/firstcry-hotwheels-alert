@@ -232,11 +232,12 @@ def check_product(name, url, state):
                     data = json.loads(match.group(1))
                     product = data.get("24194169", {})
 
-                   print("DEBUG PARSED PRODUCT DATA:")
-                   print("PColor:", data.get("PColor"))
+                    print("DEBUG PARSED PRODUCT DATA:")
+                    print("PColor:", data.get("PColor"))
 
-                   for key in ["mrp", "Dis", "Rqty", "qty", "CS", "Af", "At"]:
-                       print(key, "=", product.get(key))
+                    for key in ["mrp", "Dis", "Rqty", "qty", "CS", "Af", "At"]:
+                        print(key, "=", product.get(key))
+
                 except Exception as e:
                     print("DEBUG JSON PARSE ERROR:", e)
             else:
